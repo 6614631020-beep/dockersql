@@ -65,6 +65,46 @@ docker-compose up -d --build
 
 ---
 
+## 🎨 วิธีการติดตั้งและใช้งาน Bootstrap 5 (ในภายหลัง)
+
+เมื่อสร้างโปรเจกต์ Laravel เสร็จสิ้น หากคุณต้องการใช้ **Bootstrap 5** ให้ทำตามขั้นตอนดังนี้:
+
+### 1. คำสั่งดาวน์โหลด Bootstrap 5 เข้ามาในระบบ
+รันคำสั่งเพื่อติดตั้ง `bootstrap` และ `@popperjs/core` เข้าสู่โฟลเดอร์ Laravel (ผ่านคอนเทนเนอร์ Node):
+
+* **สำหรับ Windows (PowerShell):**
+  ```powershell
+  docker run --rm -v "${PWD}/src:/app" -w /app node:20 npm install bootstrap @popperjs/core
+  ```
+* **สำหรับ macOS / Linux / Git Bash:**
+  ```bash
+  docker run --rm -v "$(pwd)/src:/app" -w /app node:20 npm install bootstrap @popperjs/core
+  ```
+
+### 2. ตั้งค่าการนำเข้าในไฟล์ CSS และ JS
+* เปิดไฟล์ [src/resources/css/app.css](file:///c:/Users/Admin/Desktop/dacker/src/resources/css/app.css) แล้วเพิ่มบรรทัดนี้ลงไป:
+  ```css
+  @import 'bootstrap/dist/css/bootstrap.min.css';
+  ```
+* เปิดไฟล์ [src/resources/js/app.js](file:///c:/Users/Admin/Desktop/dacker/src/resources/js/app.js) แล้วเพิ่มบรรทัดนี้ลงไป:
+  ```javascript
+  import 'bootstrap';
+  ```
+
+### 3. สั่งคอมไพล์โค้ดด้วย Vite เพื่อใช้งาน
+รันคำสั่งสั่งงานให้ Vite จัดเตรียมไฟล์ให้พร้อมรันหน้าเว็บ:
+
+* **สำหรับ Windows (PowerShell):**
+  ```powershell
+  docker run --rm -v "${PWD}/src:/app" -w /app node:20 npm run build
+  ```
+* **สำหรับ macOS / Linux / Git Bash:**
+  ```bash
+  docker run --rm -v "$(pwd)/src:/app" -w /app node:20 npm run build
+  ```
+
+---
+
 ## 🌐 ลิงก์ช่องทางการเข้าใช้งาน
 * 💻 **Laravel 13 Application:** [http://localhost:8000](http://localhost:8000)
 * 🗃️ **phpMyAdmin:** [http://localhost:8080](http://localhost:8080) (Username: `root` / Password: `rootpassword`)
