@@ -1,0 +1,47 @@
+services:
+  # บริการสำหรับ MySQL Database
+  db:
+    image: mysql:8.0.33
+    container_name: mysql_db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword  # รหัสผ่านของ root (ผู้ดูแลระบบสูงสุด)
+      MYSQL_DATABASE: my_database        # ชื่อฐานข้อมูลเริ่มต้นที่จะถูกสร้างขึ้นมา
+      MYSQL_USER: my_user                # ชื่อผู้ใช้งานปกติ (ถ้ามี)
+      MYSQL_PASSWORD: my_password        # รหัสผ่านสำหรับผู้ใช้งานปกติ
+    ports:
+      - "3306:3306"                      # เชื่อมพอร์ต 3306 ของเครื่องเรา (ซ้าย) เข้ากับ 3306 ของคอนเทนเนอร์ (ขวา)
+    volumes:
+      - mysql_data:/var/lib/mysql        # เก็บข้อมูลฐานข้อมูลไว้ใน Volume ของ Docker เพื่อไม่ให้ข้อมูลหายเวลาปิดคอนเทนเนอร์
+
+  # บริการสำหรับ phpMyAdmin (หน้าเว็บจัดการฐานข้อมูล)
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: phpmyadmin_web
+    restart: always
+    environment:
+      PMA_HOST: db                       # ระบุ Host ของ MySQL ซึ่งก็คือชื่อบริการ "db" ด้านบน
+      PMA_PORT: 3306                     # พอร์ตของ MySQL ในคอนเทนเนอร์
+      PMA_ARBITRARY: 1                   # อนุญาตให้เชื่อมต่อไปยัง Server อื่นๆ ได้ (ถ้าต้องการป้อนเองผ่านหน้าเว็บ)
+    ports:
+      - "8080:80"                        # เชื่อมพอร์ต 8080 ของเครื่องเรา (ซ้าย) เข้ากับพอร์ต 80 ของ phpMyAdmin (ขวา)
+    depends_on:
+      - db                               # กำหนดให้เริ่มทำงานหลังจากบริการ db (MySQL) เริ่มต้นแล้ว
+
+  # บริการสำหรับ Laravel Application (รันผ่าน Apache PHP 8.3)
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: laravel_app
+    restart: always
+    ports:
+      - "8000:80"                        # เชื่อมพอร์ต 8000 ของเครื่องเรา (ซ้าย) เข้ากับพอร์ต 80 ของ Apache ในคอนเทนเนอร์ (ขวา)
+    volumes:
+      - ./src:/var/www/html              # ซิงค์โค้ด Laravel จากเครื่องเราเข้าคอนเทนเนอร์เพื่อความสะดวกในการพัฒนา
+    depends_on:
+      - db                               # รอให้บริการ db (MySQL) เริ่มต้นทำงานก่อน
+
+# กำหนด Volume เพื่อบันทึกข้อมูลของ MySQL ไว้ในเครื่องอย่างถาวร
+volumes:
+  mysql_data:
